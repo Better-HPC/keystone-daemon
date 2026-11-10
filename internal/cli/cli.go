@@ -1,14 +1,10 @@
 package cli
 
 import (
-	"errors"
 	"os"
 
 	"github.com/spf13/cobra"
 )
-
-// errNotImplemented is returned by commands whose behavior has not been written yet.
-var errNotImplemented = errors.New("command not implemented")
 
 // CreateParser builds the top-level CLI command with all necessary subparsers.
 func CreateParser(version string, name string, description string) *cobra.Command {
