@@ -13,15 +13,18 @@ import (
 //go:embed migrations/*.sql
 var migrationFiles embed.FS
 
-// migrateSchema applies any pending schema migrations to the database.
-func migrateSchema(ctx context.Context, db *sql.DB) error {
+// MigrateSchema applies any pending schema migrations to the database.
+//
+// Migration is refused with ErrSchemaTooNew if the database was migrated by a
+// newer version of the application than the one currently running.
+func MigrateSchema(ctx context.Context, db *sql.DB) error {
 	migrations, err := fs.Sub(migrationFiles, "migrations")
 	if err != nil {
 		return fmt.Errorf("loading embedded migrations: %w", err)
 	}
 
-	// The provider is intentionally never closed
-	// Provider.Close closes the underlying *sql.DB, which is owned by the ctx argument
+	// The provider is intentionally never closed. Provider.Close closes the
+	// underlying *sql.DB, which is owned by the caller of this function.
 	provider, err := goose.NewProvider(goose.DialectSQLite3, db, migrations)
 	if err != nil {
 		return fmt.Errorf("creating migration provider: %w", err)

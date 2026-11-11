@@ -21,12 +21,12 @@ var connectionPragmas = []string{
 	"journal_mode(WAL)",
 }
 
-// openConnection opens a connection pool to the existing database at path
-// and verifies it is reachable.
+// OpenConnection opens a connection pool to the database file at path and
+// verifies it is reachable.
 //
 // The pool is closed again if the database cannot be reached, so callers
 // receive either a live pool or an error, never both.
-func openConnection(ctx context.Context, path string) (*sql.DB, error) {
+func OpenConnection(ctx context.Context, path string) (*sql.DB, error) {
 	db, err := sql.Open(driverName, buildDSN(path))
 	if err != nil {
 		return nil, fmt.Errorf("opening database: %w", err)
