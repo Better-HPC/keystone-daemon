@@ -13,8 +13,8 @@ import (
 //go:embed migrations/*.sql
 var migrationFiles embed.FS
 
-// migrate applies any pending schema migrations to the database.
-func migrate(ctx context.Context, db *sql.DB) error {
+// migrateSchema applies any pending schema migrations to the database.
+func migrateSchema(ctx context.Context, db *sql.DB) error {
 	migrations, err := fs.Sub(migrationFiles, "migrations")
 	if err != nil {
 		return fmt.Errorf("loading embedded migrations: %w", err)
