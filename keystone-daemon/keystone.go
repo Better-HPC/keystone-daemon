@@ -4,7 +4,7 @@
 // fixed order: parsing command-line arguments, preparing the data directory
 // and database file, opening the database, migrating the schema, and finally
 // dispatching to the selected command.
-package keystone
+package keystoneDaemon
 
 import (
 	"context"
