@@ -1,3 +1,4 @@
+// Package cli defines the application's command-line interface.
 package cli
 
 import (
@@ -26,7 +27,7 @@ type AuthCmd struct {
 
 // AuthCreateCmd defines the `auth create` command interface.
 type AuthCreateCmd struct {
-	Description string    `help:"Human-friendly description clarifying the API key's purpose'." required:""`
+	Description string    `help:"Human-friendly description of the API key."`
 	Expires     time.Time `help:"Optional expiration time in RFC 3339 format (e.g. 2027-01-01T00:00:00Z)." placeholder:"DATETIME"`
 }
 
@@ -41,25 +42,25 @@ type AuthDeleteCmd struct {
 // ServeCmd defines the `serve` command interface.
 type ServeCmd struct {
 	// Network options
-	Host string `help:"Hostname or network interface to bind to." default:"127.0.0.1"`
-	Port int    `help:"Port to listen on." default:"8742"`
+	Host string `help:"Hostname or network interface to bind to." default:"127.0.0.1" group:"network"`
+	Port int    `help:"Port to listen on." default:"8742" group:"network"`
 
 	// TLS options
-	TLSCert string `name:"tls-cert" help:"TLS certificate file." type:"existingfile" and:"tls" placeholder:"FILE"`
-	TLSKey  string `name:"tls-key" help:"TLS private key file." type:"existingfile" and:"tls" placeholder:"FILE"`
+	TLSCert string `name:"tls-cert" help:"TLS certificate file." type:"existingfile" and:"tls" placeholder:"FILE" group:"tls"`
+	TLSKey  string `name:"tls-key" help:"TLS private key file." type:"existingfile" and:"tls" placeholder:"FILE" group:"tls"`
 
 	// Request options
-	Timeout time.Duration `help:"HTTP timeout for incoming API requests." default:"30s"`
+	Timeout time.Duration `help:"HTTP timeout for incoming API requests." default:"30s" group:"request"`
 }
 
-// Validate checks user provided arguments for the server command.
+// Validate checks user-provided arguments for the serve command.
 func (c *ServeCmd) Validate() error {
 	if c.Port < 1 || c.Port > 65535 {
 		return fmt.Errorf("the server port must be between 1 and 65535 (got %d)", c.Port)
 	}
 
 	if c.Timeout <= 0 {
-		return fmt.Errorf("the server timeout must be greater than zero (got %d)", c.Timeout)
+		return fmt.Errorf("the server timeout must be greater than zero (got %s)", c.Timeout)
 	}
 
 	return nil

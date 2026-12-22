@@ -9,9 +9,9 @@ import (
 
 func main() {
 	os.Exit(keystone.Run(keystone.Config{
-		DataDir:     "./devel",
-		Description: "A description for myapp.",
-		Name:        "myapp",
-		Version:     "0.0.0",
+		Description:  "A description for myapp.",
+		Name:         "myapp",
+		Version:      "0.0.0",
+		DatabasePath: "./tmp.db",
 	}))
 }
