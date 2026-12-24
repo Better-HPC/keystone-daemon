@@ -1,4 +1,3 @@
-// Package auth manages API keys. Only SHA-256 hashes of keys are stored.
 package auth
 
 import (
@@ -14,28 +13,19 @@ import (
 	"github.com/Better-HPC/keystone-daemon/db"
 )
 
-// ErrInvalidKey means a key is unknown or expired.
+// ErrInvalidKey means an API key is unknown or expired.
 var ErrInvalidKey = errors.New("invalid API key")
 
-// ErrKeyNotFound means an ID does not exist.
+// ErrKeyNotFound means an API key does not exist.
 var ErrKeyNotFound = errors.New("API key not found")
 
-// Create stores a new key and returns its plaintext. A zero expiresAt never expires.
+// Create generates a new key, persists it to storage, and returns it as plaintext.
 func Create(conn *gorm.DB, description string, expiresAt time.Time) (*db.APIKey, string, error) {
-	if description == "" {
-		return nil, "", errors.New("the key description must not be empty")
-	}
-
-	now := time.Now().UTC()
-	if !expiresAt.IsZero() && !expiresAt.After(now) {
-		return nil, "", errors.New("the key expiration must be in the future")
-	}
-
 	key := rand.Text()
 	record := &db.APIKey{
 		Description: description,
 		KeyHash:     hashKey(key),
-		CreatedAt:   now,
+		CreatedAt:   time.Now().UTC(),
 	}
 
 	if !expiresAt.IsZero() {
@@ -44,13 +34,13 @@ func Create(conn *gorm.DB, description string, expiresAt time.Time) (*db.APIKey,
 	}
 
 	if err := conn.Create(record).Error; err != nil {
-		return nil, "", fmt.Errorf("could not store API key: %w", err)
+		return nil, "", fmt.Errorf("could not create API key: %w", err)
 	}
 
 	return record, key, nil
 }
 
-// List returns all keys, oldest first.
+// List returns all API keys ordered by descending age.
 func List(conn *gorm.DB) ([]db.APIKey, error) {
 	var keys []db.APIKey
 	if err := conn.Order("created_at").Find(&keys).Error; err != nil {
@@ -60,11 +50,14 @@ func List(conn *gorm.DB) ([]db.APIKey, error) {
 	return keys, nil
 }
 
-// Delete removes keys by ID atomically.
+// Delete deletes one or more API keys by their ID.
+//
+// API keys are deleted atomically. Deletion either succeeds for all
+// keys or none of them.
 func Delete(conn *gorm.DB, ids ...uint) error {
 	return conn.Transaction(func(tx *gorm.DB) error {
 		for _, id := range ids {
-			result := tx.Delete(&db.APIKey{}, "id = ?", id)
+			result := tx.Delete(&db.APIKey{}, id)
 			if result.Error != nil {
 				return fmt.Errorf("could not delete API key %d: %w", id, result.Error)
 			}
@@ -78,7 +71,7 @@ func Delete(conn *gorm.DB, ids ...uint) error {
 	})
 }
 
-// Validate returns the record for a valid, unexpired key.
+// Validate checks whether an API key is valid and unexpired.
 func Validate(conn *gorm.DB, key string) (*db.APIKey, error) {
 	// Must be UTC to match stored timestamps
 	now := time.Now().UTC()
@@ -98,7 +91,7 @@ func Validate(conn *gorm.DB, key string) (*db.APIKey, error) {
 	return &record, nil
 }
 
-// hashKey returns the hex SHA-256 of a key.
+// hashKey returns the SHA-256 hex of a string value.
 func hashKey(key string) string {
 	sum := sha256.Sum256([]byte(key))
 	return hex.EncodeToString(sum[:])

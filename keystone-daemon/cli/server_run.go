@@ -19,7 +19,7 @@ type ServerRunCmd struct {
 	Timeout time.Duration `help:"HTTP timeout for incoming API requests." default:"30s" group:"request"`
 }
 
-// Validate checks user-provided arguments for the serve command.
+// Validate ensures user-provided arguments are valid.
 func (c *ServerRunCmd) Validate() error {
 	if c.Port < 1 || c.Port > 65535 {
 		return fmt.Errorf("the server port must be between 1 and 65535 (got %d)", c.Port)
