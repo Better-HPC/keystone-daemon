@@ -11,22 +11,22 @@ type AuthCmd struct {
 
 // ServerCmd groups the server subcommands.
 type ServerCmd struct {
-	Serve ServerRunCmd `cmd:"" help:"Run the API server."`
+	Run ServerRunCmd `cmd:"" help:"Run the API server."`
 }
 
 // Options defines the top-level CLI.
 type Options struct {
 	Version kong.VersionFlag `help:"Display the application version."`
 
-	Auth  AuthCmd   `cmd:"" help:"Manage API authentication keys."`
-	Serve ServerCmd `cmd:"" help:"Manage the API server."`
+	Auth   AuthCmd   `cmd:"" help:"Manage API authentication keys."`
+	Server ServerCmd `cmd:"" help:"Manage the API server."`
 }
 
-// CreateParser returns a Kong parser for the application CLI.
+// NewParser returns a CLI parser configured with the given application options.
 //
-// The parser exposes the application's commands and options, with help
-// and version output populated from the supplied application metadata.
-func CreateParser(name string, description string, version string) *kong.Kong {
+// The returned parser includes the complete, official application CLI, with
+// help and version output populated from the supplied arguments.
+func NewParser(name string, description string, version string) *kong.Kong {
 	var options Options
 	return kong.Must(&options,
 		kong.Name(name),

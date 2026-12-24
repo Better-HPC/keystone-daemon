@@ -1,9 +1,6 @@
 package cli
 
 import (
-	"github.com/alecthomas/kong"
-	"gorm.io/gorm"
-
 	"github.com/Better-HPC/keystone-daemon/auth"
 )
 
@@ -13,6 +10,6 @@ type AuthDeleteCmd struct {
 }
 
 // Run deletes the API keys with the given IDs.
-func (c *AuthDeleteCmd) Run(ctx *kong.Context, conn *gorm.DB) error {
-	return auth.Delete(conn, c.IDs...)
+func (c *AuthDeleteCmd) Run(keys *auth.KeyStore) error {
+	return keys.Delete(c.IDs...)
 }

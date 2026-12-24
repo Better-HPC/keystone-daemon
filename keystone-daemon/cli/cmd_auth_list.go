@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/alecthomas/kong"
-	"gorm.io/gorm"
 
 	"github.com/Better-HPC/keystone-daemon/auth"
 )
@@ -15,8 +14,8 @@ import (
 type AuthListCmd struct{}
 
 // Run writes a table of all API keys to stdout.
-func (c *AuthListCmd) Run(ctx *kong.Context, conn *gorm.DB) error {
-	keys, err := auth.List(conn)
+func (c *AuthListCmd) Run(ctx *kong.Context, keys *auth.KeyStore) error {
+	records, err := keys.List()
 	if err != nil {
 		return err
 	}
@@ -29,11 +28,16 @@ func (c *AuthListCmd) Run(ctx *kong.Context, conn *gorm.DB) error {
 		return err
 	}
 
-	for _, key := range keys {
+	for _, key := range records {
+		expires := "(never)"
+		if key.ExpiresAt != nil {
+			expires = key.ExpiresAt.Format(time.RFC3339)
+		}
+
 		_, err = fmt.Fprintf(table, "%d\t%s\t%s\t%s\n",
 			key.ID,
 			key.CreatedAt.Format(time.RFC3339),
-			key.ExpiresAt.Format(time.RFC3339),
+			expires,
 			key.Description,
 		)
 		if err != nil {

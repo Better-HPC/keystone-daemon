@@ -1,4 +1,4 @@
-package db
+package auth
 
 import (
 	"fmt"
@@ -16,8 +16,8 @@ func initSchema(tx *gorm.DB) error {
 	return tx.AutoMigrate(&APIKey{})
 }
 
-// Migrate initializes or upgrades the schema.
-func Migrate(conn *gorm.DB) error {
+// migrate initializes or upgrades the schema.
+func migrate(conn *gorm.DB) error {
 	options := *gormigrate.DefaultOptions
 	options.UseTransaction = true
 	options.ValidateUnknownMigrations = true

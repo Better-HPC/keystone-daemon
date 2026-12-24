@@ -1,10 +1,10 @@
-package keystonedaemon
+package keystone_daemon
 
 import (
 	"os"
 
+	"github.com/Better-HPC/keystone-daemon/auth"
 	"github.com/Better-HPC/keystone-daemon/cli"
-	"github.com/Better-HPC/keystone-daemon/db"
 )
 
 // Process exit codes returned by Run.
@@ -21,33 +21,16 @@ type Config struct {
 	DatabasePath string
 }
 
-// Run parses command-line arguments and runs the selected command, returning an exit code.
-func Run(config Config) int {
-	parser := cli.CreateParser(config.Name, config.Description, config.Version)
+func Run(config Config) (int, error) {
+	parser := cli.NewParser(config.Name, config.Description, config.Version)
 	ctx, err := parser.Parse(os.Args[1:])
-	if err != nil {
-		return exitFailure
-	}
+	parser.FatalIfErrorf(err)
 
-	err = db.CheckPermissions(config.DatabasePath)
+	keys, err := auth.NewKeyStore(config.DatabasePath)
 	if err != nil {
-		return exitFailure
+		return exitFailure, err
 	}
+	defer keys.Close()
 
-	conn, err := db.Open(config.DatabasePath)
-	if err != nil {
-		return exitFailure
-	}
-
-	err = db.Migrate(conn)
-	if err != nil {
-		return exitFailure
-	}
-
-	err = ctx.Run(conn)
-	if err != nil {
-		return exitFailure
-	}
-
-	return exitSuccess
+	return exitSuccess, ctx.Run(keys)
 }

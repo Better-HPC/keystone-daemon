@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/alecthomas/kong"
-	"gorm.io/gorm"
 
 	"github.com/Better-HPC/keystone-daemon/auth"
 )
@@ -28,8 +27,8 @@ func (c *AuthCreateCmd) Validate() error {
 }
 
 // Run creates an API key and writes the plaintext value to stdout.
-func (c *AuthCreateCmd) Run(ctx *kong.Context, conn *gorm.DB) error {
-	record, key, err := auth.Create(conn, c.Description, c.Expires)
+func (c *AuthCreateCmd) Run(ctx *kong.Context, keys *auth.KeyStore) error {
+	record, key, err := keys.Create(c.Description, c.Expires)
 	if err != nil {
 		return err
 	}

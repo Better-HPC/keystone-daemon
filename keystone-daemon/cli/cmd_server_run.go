@@ -1,11 +1,12 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"time"
 )
 
-// ServeCmd defines the `serve` command.
+// ServerRunCmd defines the `server run` command.
 type ServerRunCmd struct {
 	// Network options
 	Host string `help:"Hostname or network interface to bind to." default:"127.0.0.1" group:"network"`
@@ -30,4 +31,9 @@ func (c *ServerRunCmd) Validate() error {
 	}
 
 	return nil
+}
+
+// Run launches the allocation management API server.
+func (c *ServerRunCmd) Run() error {
+	return errors.New("the API server is not implemented yet")
 }

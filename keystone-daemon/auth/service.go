@@ -1,3 +1,4 @@
+// Package auth stores and validates API keys.
 package auth
 
 import (
@@ -9,8 +10,6 @@ import (
 	"time"
 
 	"gorm.io/gorm"
-
-	"github.com/Better-HPC/keystone-daemon/db"
 )
 
 // ErrInvalidKey means an API key is unknown or expired.
@@ -19,10 +18,32 @@ var ErrInvalidKey = errors.New("invalid API key")
 // ErrKeyNotFound means an API key does not exist.
 var ErrKeyNotFound = errors.New("API key not found")
 
+// KeyStore manages API keys, including creation, storage, retrieval, validation, and deletion.
+type KeyStore struct {
+	db *gorm.DB
+}
+
+// NewKeyStore opens the key database at path, creating it if needed.
+//
+// Callers are responsible for calling Close on the returned service.
+func NewKeyStore(path string) (*KeyStore, error) {
+	conn, err := openDatabase(path)
+	if err != nil {
+		return nil, err
+	}
+
+	return &KeyStore{db: conn}, nil
+}
+
+// Close releases the database connection.
+func (s *KeyStore) Close() error {
+	return closeDatabase(s.db)
+}
+
 // Create generates a new key, persists it to storage, and returns it as plaintext.
-func Create(conn *gorm.DB, description string, expiresAt time.Time) (*db.APIKey, string, error) {
+func (s *KeyStore) Create(description string, expiresAt time.Time) (*APIKey, string, error) {
 	key := rand.Text()
-	record := &db.APIKey{
+	record := &APIKey{
 		Description: description,
 		KeyHash:     hashKey(key),
 		CreatedAt:   time.Now().UTC(),
@@ -33,7 +54,7 @@ func Create(conn *gorm.DB, description string, expiresAt time.Time) (*db.APIKey,
 		record.ExpiresAt = &expires
 	}
 
-	if err := conn.Create(record).Error; err != nil {
+	if err := s.db.Create(record).Error; err != nil {
 		return nil, "", fmt.Errorf("could not create API key: %w", err)
 	}
 
@@ -41,9 +62,9 @@ func Create(conn *gorm.DB, description string, expiresAt time.Time) (*db.APIKey,
 }
 
 // List returns all API keys ordered by descending age.
-func List(conn *gorm.DB) ([]db.APIKey, error) {
-	var keys []db.APIKey
-	if err := conn.Order("created_at").Find(&keys).Error; err != nil {
+func (s *KeyStore) List() ([]APIKey, error) {
+	var keys []APIKey
+	if err := s.db.Order("created_at").Find(&keys).Error; err != nil {
 		return nil, fmt.Errorf("could not list API keys: %w", err)
 	}
 
@@ -54,10 +75,10 @@ func List(conn *gorm.DB) ([]db.APIKey, error) {
 //
 // API keys are deleted atomically. Deletion either succeeds for all
 // keys or none of them.
-func Delete(conn *gorm.DB, ids ...uint) error {
-	return conn.Transaction(func(tx *gorm.DB) error {
+func (s *KeyStore) Delete(ids ...uint) error {
+	return s.db.Transaction(func(tx *gorm.DB) error {
 		for _, id := range ids {
-			result := tx.Delete(&db.APIKey{}, id)
+			result := tx.Delete(&APIKey{}, id)
 			if result.Error != nil {
 				return fmt.Errorf("could not delete API key %d: %w", id, result.Error)
 			}
@@ -72,18 +93,20 @@ func Delete(conn *gorm.DB, ids ...uint) error {
 }
 
 // Validate checks whether an API key is valid and unexpired.
-func Validate(conn *gorm.DB, key string) (*db.APIKey, error) {
+func (s *KeyStore) Validate(key string) (*APIKey, error) {
 	// Must be UTC to match stored timestamps
 	now := time.Now().UTC()
 
-	var record db.APIKey
-	err := conn.Where(
+	var record APIKey
+	err := s.db.Where(
 		"key_hash = ? AND (expires_at IS NULL OR expires_at > ?)",
 		hashKey(key), now,
 	).Take(&record).Error
+
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, ErrInvalidKey
 	}
+
 	if err != nil {
 		return nil, fmt.Errorf("could not validate API key: %w", err)
 	}
