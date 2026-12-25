@@ -1,16 +1,16 @@
 package cli
 
 import (
-	"errors"
 	"fmt"
 	"time"
+
+	"github.com/Better-HPC/keystone-daemon/server"
 )
 
 // ServerRunCmd defines the `server run` command.
 type ServerRunCmd struct {
 	// Network options
-	Host string `help:"Hostname or network interface to bind to." default:"127.0.0.1" group:"network"`
-	Port int    `help:"Port to listen on." default:"8742" group:"network"`
+	Address string `help:"Hostname or network interface to bind to." default:"127.0.0.1:8233" group:"network"`
 
 	// TLS options
 	TLSCert string `name:"tls-cert" help:"TLS certificate file." type:"existingfile" and:"tls" placeholder:"FILE" group:"tls"`
@@ -22,10 +22,6 @@ type ServerRunCmd struct {
 
 // Validate ensures user-provided arguments are valid.
 func (c *ServerRunCmd) Validate() error {
-	if c.Port < 1 || c.Port > 65535 {
-		return fmt.Errorf("the server port must be between 1 and 65535 (got %d)", c.Port)
-	}
-
 	if c.Timeout <= 0 {
 		return fmt.Errorf("the server timeout must be greater than zero (got %s)", c.Timeout)
 	}
@@ -35,5 +31,5 @@ func (c *ServerRunCmd) Validate() error {
 
 // Run launches the allocation management API server.
 func (c *ServerRunCmd) Run() error {
-	return errors.New("the API server is not implemented yet")
+	return server.Run(c.Address, c.Timeout, c.TLSCert, c.TLSKey)
 }

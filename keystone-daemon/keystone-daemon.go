@@ -1,4 +1,4 @@
-package keystone_daemon
+package keystonedaemon
 
 import (
 	"os"
