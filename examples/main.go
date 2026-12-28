@@ -18,7 +18,6 @@ func main() {
 		Version:      "0.0.0",
 		DatabasePath: "./tmp.db",
 		Handlers: server.Handlers{
-			GetVersion:      getVersion,
 			GetInventory:    getInventory,
 			CreateProvision: createProvision,
 			ListProvisions:  listProvisions,
@@ -33,13 +32,6 @@ func main() {
 	}
 
 	os.Exit(code)
-}
-
-// The functions below are placeholders. Replace their bodies with real logic.
-
-func getVersion(server.GetVersionRequest) (server.GetVersionResponse, error) {
-	log.Println("get version")
-	return server.GetVersionResponse{}, nil
 }
 
 func getInventory(server.GetInventoryRequest) (server.GetInventoryResponse, error) {

@@ -34,7 +34,7 @@ func (c *ServerRunCmd) Validate() error {
 // Run launches the allocation management API server.
 func (c *ServerRunCmd) Run(config config.Config) error {
 	// Initialize the API server
-	apiServer, err := server.NewServer(c.Address, c.Timeout, config.Handlers)
+	apiServer, err := server.NewServer(c.Address, config.Version, c.Timeout, config.Handlers)
 	if err != nil {
 		return err
 	}

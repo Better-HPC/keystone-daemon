@@ -9,10 +9,11 @@ import (
 
 const maxBodyBytes = 1 << 20 // 1 MiB
 
-func getVersion(fn GetVersionFunc) http.HandlerFunc {
+func getVersion(version string) http.HandlerFunc {
+	resp := GetVersionResponse{Version: version}
+
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := fn(GetVersionRequest{})
-		respond(w, http.StatusOK, resp, err)
+		respond(w, http.StatusOK, resp, nil)
 	}
 }
 

@@ -2,8 +2,6 @@ package server
 
 // Request and response types.
 type (
-	GetVersionRequest       struct{}
-	GetVersionResponse      struct{}
 	GetInventoryRequest     struct{}
 	GetInventoryResponse    struct{}
 	CreateProvisionRequest  struct{}
@@ -16,11 +14,13 @@ type (
 	UpdateProvisionResponse struct{}
 	DeleteProvisionRequest  struct{}
 	DeleteProvisionResponse struct{}
+	GetVersionResponse      struct {
+		Version string `json:"version"`
+	}
 )
 
 // Function signatures for user provided logic.
 type (
-	GetVersionFunc      func(GetVersionRequest) (GetVersionResponse, error)
 	GetInventoryFunc    func(GetInventoryRequest) (GetInventoryResponse, error)
 	CreateProvisionFunc func(CreateProvisionRequest) (CreateProvisionResponse, error)
 	ListProvisionsFunc  func(ListProvisionsRequest) (ListProvisionsResponse, error)
@@ -31,7 +31,6 @@ type (
 
 // Handlers holds the user-provided logic. All fields are required.
 type Handlers struct {
-	GetVersion      GetVersionFunc
 	GetInventory    GetInventoryFunc
 	CreateProvision CreateProvisionFunc
 	ListProvisions  ListProvisionsFunc

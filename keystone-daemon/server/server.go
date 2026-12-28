@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-func NewServer(address string, timeout time.Duration, h Handlers) (*http.Server, error) {
-	if h.GetVersion == nil || h.GetInventory == nil || h.CreateProvision == nil ||
+func NewServer(address string, version string, timeout time.Duration, h Handlers) (*http.Server, error) {
+	if h.GetInventory == nil || h.CreateProvision == nil ||
 		h.ListProvisions == nil || h.GetProvision == nil || h.UpdateProvision == nil ||
 		h.DeleteProvision == nil {
 		return nil, errors.New("server: all handler functions are required")
@@ -16,7 +16,7 @@ func NewServer(address string, timeout time.Duration, h Handlers) (*http.Server,
 
 	// Define API routes
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /version/{$}", getVersion(h.GetVersion))
+	mux.HandleFunc("GET /version/{$}", getVersion(version))
 	mux.HandleFunc("GET /inventory/{$}", getInventory(h.GetInventory))
 	mux.HandleFunc("POST /provision/{$}", createProvisions(h.CreateProvision))
 	mux.HandleFunc("GET /provision/{$}", listProvisions(h.ListProvisions))
