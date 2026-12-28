@@ -7,12 +7,11 @@ import (
 	"time"
 )
 
-func Serve(address string, timeout time.Duration, tlsCert, tlsKey string, h Handlers) error {
-
+func NewServer(address string, timeout time.Duration, h Handlers) (*http.Server, error) {
 	if h.GetVersion == nil || h.GetInventory == nil || h.CreateProvision == nil ||
 		h.ListProvisions == nil || h.GetProvision == nil || h.UpdateProvision == nil ||
 		h.DeleteProvision == nil {
-		return errors.New("server: all handler functions are required")
+		return nil, errors.New("server: all handler functions are required")
 	}
 
 	// Define API routes
@@ -26,18 +25,11 @@ func Serve(address string, timeout time.Duration, tlsCert, tlsKey string, h Hand
 	mux.HandleFunc("DELETE /provision/{id}", deleteProvision(h.DeleteProvision))
 
 	// Wrap endpoints in middleware
-	handler := http.TimeoutHandler(mux, timeout*time.Second, "Server timeout\n")
+	handler := http.TimeoutHandler(mux, timeout, "Server timeout\n")
 
-	server := &http.Server{
+	return &http.Server{
 		Addr:      address,
 		Handler:   handler,
 		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12},
-	}
-
-	// Skip TLS if not enabled
-	if tlsCert == "" || tlsKey == "" {
-		return server.ListenAndServe()
-	}
-
-	return server.ListenAndServeTLS(tlsCert, tlsKey)
+	}, nil
 }

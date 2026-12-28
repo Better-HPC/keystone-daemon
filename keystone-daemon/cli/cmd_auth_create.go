@@ -12,8 +12,8 @@ import (
 
 // AuthCreateCmd defines the `auth create` command.
 type AuthCreateCmd struct {
-	Description string    `help:"Description of the API key." required:""`
-	Expires     time.Time `help:"Expiration time in RFC 3339 format (e.g. 2027-01-01T00:00:00Z)." placeholder:"DATETIME"`
+	Description string    `help:"Description of the API key's purpose."`
+	Expires     time.Time `help:"Expiration time (e.g. 2027-01-01T00:00:00Z)." placeholder:"DATETIME"`
 }
 
 // Validate ensures user-provided arguments are valid.
