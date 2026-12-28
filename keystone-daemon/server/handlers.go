@@ -1,8 +1,6 @@
 package server
 
-import (
-	"net/http"
-)
+import "net/http"
 
 func getVersion(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(200)
