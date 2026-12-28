@@ -31,5 +31,5 @@ func (c *ServerRunCmd) Validate() error {
 
 // Run launches the allocation management API server.
 func (c *ServerRunCmd) Run() error {
-	return server.Run(c.Address, c.Timeout, c.TLSCert, c.TLSKey)
+	return server.Serve(c.Address, c.Timeout, c.TLSCert, c.TLSKey)
 }

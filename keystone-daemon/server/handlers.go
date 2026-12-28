@@ -1,31 +1,95 @@
 package server
 
-import "net/http"
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+)
 
-func getVersion(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(200)
+const maxBodyBytes = 1 << 20 // 1 MiB
+
+func getVersion(fn GetVersionFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		resp, err := fn(GetVersionRequest{})
+		respond(w, http.StatusOK, resp, err)
+	}
 }
 
-func getInventory(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(200)
+func getInventory(fn GetInventoryFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		resp, err := fn(GetInventoryRequest{})
+		respond(w, http.StatusOK, resp, err)
+	}
 }
 
-func createProvisions(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(201)
+func createProvisions(fn CreateProvisionFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req CreateProvisionRequest
+		if !decode(w, r, &req) {
+			return
+		}
+
+		resp, err := fn(req)
+		respond(w, http.StatusCreated, resp, err)
+	}
 }
 
-func listProvisions(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(200)
+func listProvisions(fn ListProvisionsFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		resp, err := fn(ListProvisionsRequest{})
+		respond(w, http.StatusOK, resp, err)
+	}
 }
 
-func getProvision(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(200)
+func getProvision(fn GetProvisionFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		resp, err := fn(r.PathValue("id"), GetProvisionRequest{})
+		respond(w, http.StatusOK, resp, err)
+	}
 }
 
-func updateProvision(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(201)
+func updateProvision(fn UpdateProvisionFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req UpdateProvisionRequest
+		if !decode(w, r, &req) {
+			return
+		}
+
+		resp, err := fn(r.PathValue("id"), req)
+		respond(w, http.StatusCreated, resp, err)
+	}
 }
 
-func deleteProvision(w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(203)
+func deleteProvision(fn DeleteProvisionFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		resp, err := fn(r.PathValue("id"), DeleteProvisionRequest{})
+		respond(w, http.StatusNonAuthoritativeInfo, resp, err)
+	}
+}
+
+func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(v)
+	if err == nil || errors.Is(err, io.EOF) {
+		return true
+	}
+
+	http.Error(w, "invalid request body", http.StatusBadRequest)
+	return false
+}
+
+func respond(w http.ResponseWriter, status int, v any, err error) {
+	var body []byte
+	if err == nil {
+		body, err = json.Marshal(v)
+	}
+
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
 }
