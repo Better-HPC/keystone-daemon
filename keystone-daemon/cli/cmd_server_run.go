@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	keystonedaemon "github.com/Better-HPC/keystone-daemon"
+	"github.com/Better-HPC/keystone-daemon/config"
 	"github.com/Better-HPC/keystone-daemon/server"
 )
 
@@ -32,7 +32,7 @@ func (c *ServerRunCmd) Validate() error {
 }
 
 // Run launches the allocation management API server.
-func (c *ServerRunCmd) Run(config keystonedaemon.Config) error {
+func (c *ServerRunCmd) Run(config config.Config) error {
 	// Initialize the API server
 	apiServer, err := server.NewServer(c.Address, c.Timeout, config.Handlers)
 	if err != nil {

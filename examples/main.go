@@ -7,11 +7,12 @@ import (
 	"os"
 
 	keystone "github.com/Better-HPC/keystone-daemon"
+	"github.com/Better-HPC/keystone-daemon/config"
 	"github.com/Better-HPC/keystone-daemon/server"
 )
 
 func main() {
-	code, err := keystone.Run(keystone.Config{
+	code, err := keystone.Run(config.Config{
 		Description:  "A description for myapp.",
 		Name:         "myapp",
 		Version:      "0.0.0",
