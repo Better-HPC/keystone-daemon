@@ -24,12 +24,12 @@ func NewServer(address string, version string, timeout time.Duration, rateLimit 
 	// Define API routes
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /version/{$}", getVersion(version))
-	mux.HandleFunc("GET /inventory/{$}", getInventory(h.GetInventory))
-	mux.HandleFunc("POST /provision/{$}", createProvisions(h.CreateProvision))
-	mux.HandleFunc("GET /provision/{$}", listProvisions(h.ListProvisions))
-	mux.HandleFunc("GET /provision/{id}", getProvision(h.GetProvision))
-	mux.HandleFunc("PUT /provision/{id}", updateProvision(h.UpdateProvision))
-	mux.HandleFunc("DELETE /provision/{id}", deleteProvision(h.DeleteProvision))
+	mux.HandleFunc("GET /v1/inventory/{$}", getInventory(h.GetInventory))
+	mux.HandleFunc("POST /v1/provision/{$}", createProvisions(h.CreateProvision))
+	mux.HandleFunc("GET /v1/provision/{$}", listProvisions(h.ListProvisions))
+	mux.HandleFunc("GET /v1/provision/{id}", getProvision(h.GetProvision))
+	mux.HandleFunc("PUT /v1/provision/{id}", updateProvision(h.UpdateProvision))
+	mux.HandleFunc("DELETE /v1/provision/{id}", deleteProvision(h.DeleteProvision))
 
 	// Add middleware
 	var handler http.Handler = mux
