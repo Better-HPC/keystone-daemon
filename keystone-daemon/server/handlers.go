@@ -9,6 +9,15 @@ import (
 
 const maxBodyBytes = 1 << 20 // 1 MiB
 
+func getRoot(name string, version string) http.HandlerFunc {
+	body := name + " " + version + "\n"
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = io.WriteString(w, body)
+	}
+}
+
 func getVersion(version string) http.HandlerFunc {
 	resp := GetVersionResponse{Version: version}
 

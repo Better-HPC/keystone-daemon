@@ -19,8 +19,8 @@ type ServerRunCmd struct {
 	TLSKey  string `name:"tls-key" help:"TLS private key file." type:"existingfile" and:"tls" placeholder:"FILE" group:"tls"`
 
 	// Request options
-	Timeout time.Duration `help:"HTTP timeout for incoming API requests." default:"30s" group:"request"`
-	Rate    int           `help:"Maximum number of requests per client per second (0 disables)." default:"20" group:"request"`
+	Timeout   time.Duration `help:"HTTP timeout for incoming API requests." default:"30s" group:"request"`
+	RateLimit int           `help:"Maximum number of requests per client per second (0 disables)." default:"20" group:"request"`
 }
 
 // Validate ensures user-provided arguments are valid.
@@ -29,8 +29,8 @@ func (c *ServerRunCmd) Validate() error {
 		return fmt.Errorf("the server timeout must be greater than zero (got %s)", c.Timeout)
 	}
 
-	if c.Rate < 0 {
-		return fmt.Errorf("the rate limit must not be negative (got %d)", c.Rate)
+	if c.RateLimit < 0 {
+		return fmt.Errorf("the rate limit must not be negative (got %d)", c.RateLimit)
 	}
 
 	return nil
@@ -39,7 +39,7 @@ func (c *ServerRunCmd) Validate() error {
 // Run launches the allocation management API server.
 func (c *ServerRunCmd) Run(config config.Config) error {
 	// Initialize the API server
-	apiServer, err := server.NewServer(c.Address, config.Version, c.Timeout, c.Rate, config.Handlers)
+	apiServer, err := server.NewServer(c.Address, config.Name, config.Version, c.Timeout, c.RateLimit, config.Handlers)
 	if err != nil {
 		return err
 	}

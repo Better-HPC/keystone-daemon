@@ -11,7 +11,7 @@ import (
 	"github.com/Better-HPC/keystone-daemon/server/middleware"
 )
 
-func NewServer(address string, version string, timeout time.Duration, rateLimit int, h Handlers) (*http.Server, error) {
+func NewServer(address string, name string, version string, timeout time.Duration, rateLimit int, h Handlers) (*http.Server, error) {
 	if h.GetInventory == nil ||
 		h.CreateProvision == nil ||
 		h.ListProvisions == nil ||
@@ -23,6 +23,7 @@ func NewServer(address string, version string, timeout time.Duration, rateLimit 
 
 	// Define API routes
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", getRoot(name, version))
 	mux.HandleFunc("GET /version/{$}", getVersion(version))
 	mux.HandleFunc("GET /v1/inventory/{$}", getInventory(h.GetInventory))
 	mux.HandleFunc("POST /v1/provision/{$}", createProvisions(h.CreateProvision))
