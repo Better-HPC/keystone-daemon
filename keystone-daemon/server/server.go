@@ -3,13 +3,20 @@ package server
 import (
 	"crypto/tls"
 	"errors"
+	"log/slog"
 	"net/http"
+	"os"
 	"time"
+
+	"github.com/Better-HPC/keystone-daemon/server/middleware"
 )
 
 func NewServer(address string, version string, timeout time.Duration, h Handlers) (*http.Server, error) {
-	if h.GetInventory == nil || h.CreateProvision == nil ||
-		h.ListProvisions == nil || h.GetProvision == nil || h.UpdateProvision == nil ||
+	if h.GetInventory == nil ||
+		h.CreateProvision == nil ||
+		h.ListProvisions == nil ||
+		h.GetProvision == nil ||
+		h.UpdateProvision == nil ||
 		h.DeleteProvision == nil {
 		return nil, errors.New("server: all handler functions are required")
 	}
@@ -24,12 +31,16 @@ func NewServer(address string, version string, timeout time.Duration, h Handlers
 	mux.HandleFunc("PUT /provision/{id}", updateProvision(h.UpdateProvision))
 	mux.HandleFunc("DELETE /provision/{id}", deleteProvision(h.DeleteProvision))
 
-	// Wrap endpoints in middleware
-	handler := http.TimeoutHandler(mux, timeout, "Server timeout\n")
+	// Add middleware
+	var handler http.Handler = mux
+	handler = middleware.Timeout(timeout)(handler)
+	handler = middleware.Limiting(10)(handler)
+	handler = middleware.Logging()(handler)
 
 	return &http.Server{
 		Addr:      address,
 		Handler:   handler,
+		ErrorLog:  slog.NewLogLogger(slog.NewTextHandler(os.Stderr, nil), slog.LevelError),
 		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12},
 	}, nil
 }
