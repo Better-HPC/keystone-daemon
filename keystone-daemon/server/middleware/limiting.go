@@ -18,7 +18,13 @@ type rateLimiter struct {
 	limit   int
 }
 
+// Limiting allows each client host at most limit requests per second.
+// A limit of zero disables rate limiting.
 func Limiting(limit int) Middleware {
+	if limit == 0 {
+		return func(next http.Handler) http.Handler { return next }
+	}
+
 	l := &rateLimiter{
 		clients: make(map[string]*clientCounter),
 		limit:   limit,

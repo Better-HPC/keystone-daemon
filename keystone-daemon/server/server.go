@@ -11,7 +11,7 @@ import (
 	"github.com/Better-HPC/keystone-daemon/server/middleware"
 )
 
-func NewServer(address string, version string, timeout time.Duration, h Handlers) (*http.Server, error) {
+func NewServer(address string, version string, timeout time.Duration, rateLimit int, h Handlers) (*http.Server, error) {
 	if h.GetInventory == nil ||
 		h.CreateProvision == nil ||
 		h.ListProvisions == nil ||
@@ -34,7 +34,7 @@ func NewServer(address string, version string, timeout time.Duration, h Handlers
 	// Add middleware
 	var handler http.Handler = mux
 	handler = middleware.Timeout(timeout)(handler)
-	handler = middleware.Limiting(10)(handler)
+	handler = middleware.Limiting(rateLimit)(handler)
 	handler = middleware.Logging()(handler)
 
 	return &http.Server{
