@@ -8,7 +8,6 @@ import (
 
 	keystone "github.com/Better-HPC/keystone-daemon"
 	"github.com/Better-HPC/keystone-daemon/config"
-	"github.com/Better-HPC/keystone-daemon/server"
 )
 
 func main() {
@@ -17,7 +16,7 @@ func main() {
 		Name:         "myapp",
 		Version:      "0.0.0",
 		DatabasePath: "./tmp.db",
-		Handlers: server.Handlers{
+		Handlers: config.Handlers{
 			GetInventory:    getInventory,
 			CreateProvision: createProvision,
 			ListProvisions:  listProvisions,
@@ -34,32 +33,32 @@ func main() {
 	os.Exit(code)
 }
 
-func getInventory(server.GetInventoryRequest) (server.GetInventoryResponse, error) {
+func getInventory(config.GetInventoryRequest) (config.GetInventoryResponse, error) {
 	log.Println("get inventory")
-	return server.GetInventoryResponse{}, nil
+	return config.GetInventoryResponse{}, nil
 }
 
-func createProvision(server.CreateProvisionRequest) (server.CreateProvisionResponse, error) {
+func createProvision(config.CreateProvisionRequest) (config.CreateProvisionResponse, error) {
 	log.Println("create provision")
-	return server.CreateProvisionResponse{}, nil
+	return config.CreateProvisionResponse{}, nil
 }
 
-func listProvisions(server.ListProvisionsRequest) (server.ListProvisionsResponse, error) {
+func listProvisions(config.ListProvisionsRequest) (config.ListProvisionsResponse, error) {
 	log.Println("list provisions")
-	return server.ListProvisionsResponse{}, nil
+	return config.ListProvisionsResponse{}, nil
 }
 
-func getProvision(id string, _ server.GetProvisionRequest) (server.GetProvisionResponse, error) {
+func getProvision(id string, _ config.GetProvisionRequest) (config.GetProvisionResponse, error) {
 	log.Printf("get provision %q", id)
-	return server.GetProvisionResponse{}, nil
+	return config.GetProvisionResponse{}, nil
 }
 
-func updateProvision(id string, _ server.UpdateProvisionRequest) (server.UpdateProvisionResponse, error) {
+func updateProvision(id string, _ config.UpdateProvisionRequest) (config.UpdateProvisionResponse, error) {
 	log.Printf("update provision %q", id)
-	return server.UpdateProvisionResponse{}, nil
+	return config.UpdateProvisionResponse{}, nil
 }
 
-func deleteProvision(id string, _ server.DeleteProvisionRequest) (server.DeleteProvisionResponse, error) {
+func deleteProvision(id string, _ config.DeleteProvisionRequest) (config.DeleteProvisionResponse, error) {
 	log.Printf("delete provision %q", id)
-	return server.DeleteProvisionResponse{}, nil
+	return config.DeleteProvisionResponse{}, nil
 }

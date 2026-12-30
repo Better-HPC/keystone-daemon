@@ -1,4 +1,4 @@
-package server
+package config
 
 // Request and response types.
 type (

@@ -5,6 +5,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+
+	"github.com/Better-HPC/keystone-daemon/config"
 )
 
 const maxBodyBytes = 1 << 20 // 1 MiB
@@ -19,23 +21,23 @@ func getRoot(name string, version string) http.HandlerFunc {
 }
 
 func getVersion(version string) http.HandlerFunc {
-	resp := GetVersionResponse{Version: version}
+	resp := config.GetVersionResponse{Version: version}
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		respond(w, http.StatusOK, resp, nil)
 	}
 }
 
-func getInventory(fn GetInventoryFunc) http.HandlerFunc {
+func getInventory(fn config.GetInventoryFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := fn(GetInventoryRequest{})
+		resp, err := fn(config.GetInventoryRequest{})
 		respond(w, http.StatusOK, resp, err)
 	}
 }
 
-func createProvisions(fn CreateProvisionFunc) http.HandlerFunc {
+func createProvisions(fn config.CreateProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req CreateProvisionRequest
+		var req config.CreateProvisionRequest
 		if !decode(w, r, &req) {
 			return
 		}
@@ -45,23 +47,23 @@ func createProvisions(fn CreateProvisionFunc) http.HandlerFunc {
 	}
 }
 
-func listProvisions(fn ListProvisionsFunc) http.HandlerFunc {
+func listProvisions(fn config.ListProvisionsFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := fn(ListProvisionsRequest{})
+		resp, err := fn(config.ListProvisionsRequest{})
 		respond(w, http.StatusOK, resp, err)
 	}
 }
 
-func getProvision(fn GetProvisionFunc) http.HandlerFunc {
+func getProvision(fn config.GetProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := fn(r.PathValue("id"), GetProvisionRequest{})
+		resp, err := fn(r.PathValue("id"), config.GetProvisionRequest{})
 		respond(w, http.StatusOK, resp, err)
 	}
 }
 
-func updateProvision(fn UpdateProvisionFunc) http.HandlerFunc {
+func updateProvision(fn config.UpdateProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req UpdateProvisionRequest
+		var req config.UpdateProvisionRequest
 		if !decode(w, r, &req) {
 			return
 		}
@@ -71,9 +73,9 @@ func updateProvision(fn UpdateProvisionFunc) http.HandlerFunc {
 	}
 }
 
-func deleteProvision(fn DeleteProvisionFunc) http.HandlerFunc {
+func deleteProvision(fn config.DeleteProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := fn(r.PathValue("id"), DeleteProvisionRequest{})
+		resp, err := fn(r.PathValue("id"), config.DeleteProvisionRequest{})
 		respond(w, http.StatusNonAuthoritativeInfo, resp, err)
 	}
 }
