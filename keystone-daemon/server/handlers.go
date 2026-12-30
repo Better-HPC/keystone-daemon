@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/Better-HPC/keystone-daemon/config"
+	"github.com/go-playground/validator/v10"
 )
 
 const maxBodyBytes = 1 << 20 // 1 MiB
@@ -87,6 +88,13 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	}
 
 	http.Error(w, "invalid request body", http.StatusBadRequest)
+
+	var validate = validator.New(validator.WithRequiredStructEnabled())
+	if err := validate.Struct(v); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return false
+	}
+
 	return false
 }
 
