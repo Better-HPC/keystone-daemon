@@ -1,4 +1,3 @@
-// Command minimal is the smallest application built on keystone.
 package main
 
 import (
@@ -6,17 +5,17 @@ import (
 	"log"
 	"os"
 
-	keystone "github.com/Better-HPC/keystone-daemon"
-	"github.com/Better-HPC/keystone-daemon/config"
+	kdaemon "github.com/Better-HPC/keystone-daemon"
+	kconfig "github.com/Better-HPC/keystone-daemon/config"
 )
 
 func main() {
-	code, err := keystone.Run(config.Config{
+	code, err := kdaemon.Run(kconfig.Config{
 		Description:  "A description for myapp.",
 		Name:         "myapp",
 		Version:      "0.0.0",
 		DatabasePath: "./tmp.db",
-		Handlers: config.Handlers{
+		Handlers: kconfig.Handlers{
 			GetInventory:    getInventory,
 			CreateProvision: createProvision,
 			ListProvisions:  listProvisions,
@@ -33,32 +32,32 @@ func main() {
 	os.Exit(code)
 }
 
-func getInventory(config.GetInventoryRequest) (config.GetInventoryResponse, error) {
+func getInventory(kconfig.GetInventoryRequest) (kconfig.GetInventoryResponse, error) {
 	log.Println("get inventory")
-	return config.GetInventoryResponse{}, nil
+	return kconfig.GetInventoryResponse{}, nil
 }
 
-func createProvision(config.CreateProvisionRequest) (config.CreateProvisionResponse, error) {
+func createProvision(kconfig.CreateProvisionRequest) (kconfig.CreateProvisionResponse, error) {
 	log.Println("create provision")
-	return config.CreateProvisionResponse{}, nil
+	return kconfig.CreateProvisionResponse{}, nil
 }
 
-func listProvisions(config.ListProvisionsRequest) (config.ListProvisionsResponse, error) {
+func listProvisions(kconfig.ListProvisionsRequest) (kconfig.ListProvisionsResponse, error) {
 	log.Println("list provisions")
-	return config.ListProvisionsResponse{}, nil
+	return kconfig.ListProvisionsResponse{}, nil
 }
 
-func getProvision(id string, _ config.GetProvisionRequest) (config.GetProvisionResponse, error) {
+func getProvision(id string, _ kconfig.GetProvisionRequest) (kconfig.GetProvisionResponse, error) {
 	log.Printf("get provision %q", id)
-	return config.GetProvisionResponse{}, nil
+	return kconfig.GetProvisionResponse{}, nil
 }
 
-func updateProvision(id string, _ config.UpdateProvisionRequest) (config.UpdateProvisionResponse, error) {
+func updateProvision(id string, _ kconfig.UpdateProvisionRequest) (kconfig.UpdateProvisionResponse, error) {
 	log.Printf("update provision %q", id)
-	return config.UpdateProvisionResponse{}, nil
+	return kconfig.UpdateProvisionResponse{}, nil
 }
 
-func deleteProvision(id string, _ config.DeleteProvisionRequest) (config.DeleteProvisionResponse, error) {
+func deleteProvision(id string, _ kconfig.DeleteProvisionRequest) (kconfig.DeleteProvisionResponse, error) {
 	log.Printf("delete provision %q", id)
-	return config.DeleteProvisionResponse{}, nil
+	return kconfig.DeleteProvisionResponse{}, nil
 }
