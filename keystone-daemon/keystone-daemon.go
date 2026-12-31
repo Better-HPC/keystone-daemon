@@ -1,4 +1,11 @@
-package keystonedaemon
+// Package keystone is a library for building custom Keystone daemons.
+//
+// A daemon is defined by a [config.Config] value, which carries the
+// daemon metadata (name, description, version, etc.), and the backend
+// logic for each API operation. The library provides the rest of the
+// application logic, including command line parsing, API key management,
+// and HTTP request serving.
+package keystone
 
 import (
 	"os"
