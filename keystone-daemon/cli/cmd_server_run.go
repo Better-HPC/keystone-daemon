@@ -24,7 +24,11 @@ type ServerRunCmd struct {
 	RateLimit int           `help:"Maximum number of requests per client per second (0 disables)." default:"20" group:"request"`
 }
 
-// Validate ensures user-provided arguments are valid.
+// Validate checks user-provided arguments are valid and returns any errors.
+//
+// Arguments are validated against the following conditions:
+//   - The request timeout is greater than zero.
+//   - The rate limit is not negative.
 func (c *ServerRunCmd) Validate() error {
 	if c.Timeout <= 0 {
 		return fmt.Errorf("the server timeout must be greater than zero (got %s)", c.Timeout)
@@ -37,7 +41,11 @@ func (c *ServerRunCmd) Validate() error {
 	return nil
 }
 
-// Run launches the allocation management API server.
+// Run defines the logic to execute when the cli command is called.
+//
+// Creates an API server and serves requests until the server is forcibly
+// terminated. HTTPS is used when both a TLS certificate and key are provided.
+// Plain HTTP is used otherwise.
 func (c *ServerRunCmd) Run(config config.Config, keys *auth.KeyStore) error {
 	// Initialize the API server
 	apiServer, err := server.NewServer(c.Address, config.Name, config.Version, c.Timeout, c.RateLimit, keys, config.Handlers)

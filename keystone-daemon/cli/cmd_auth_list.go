@@ -10,10 +10,14 @@ import (
 	"github.com/Better-HPC/keystone-daemon/auth"
 )
 
-// AuthListCmd defines the `auth list` command.
+// AuthListCmd defines the CLI for the `auth list` command.
 type AuthListCmd struct{}
 
-// Run writes a table of all API keys to stdout.
+// Run defines the logic to execute when the cli command is called.
+//
+// Prints the records from the authentication key store as an aligned table
+// containing each key's ID, creation time, expiration time, and description.
+// Errors from reading the key store or writing to the output are returned.
 func (c *AuthListCmd) Run(ctx *kong.Context, keys *auth.KeyStore) error {
 	records, err := keys.List()
 	if err != nil {
