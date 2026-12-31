@@ -22,7 +22,7 @@ func Run(config config.Config) (int, error) {
 	parser.FatalIfErrorf(err)
 
 	// Initialize API key storage
-	authStore, err := auth.NewKeyStore(config.DatabasePath)
+	authStore, err := auth.NewKeyStore(config.AuthPath)
 	if err != nil {
 		return exitFailure, err
 	}

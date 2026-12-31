@@ -11,10 +11,10 @@ import (
 
 func main() {
 	code, err := kdaemon.Run(kconfig.Config{
-		Description:  "A description for myapp.",
-		Name:         "myapp",
-		Version:      "0.0.0",
-		DatabasePath: "./tmp.db",
+		Name:        "daemon-example",
+		Version:     "0.0.0",
+		Description: "This is a demo applciation for building Keystone Daemons.",
+		AuthPath:    "./tmp.db",
 		Handlers: kconfig.Handlers{
 			GetInventory:    getInventory,
 			CreateProvision: createProvision,
