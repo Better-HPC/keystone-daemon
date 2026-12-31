@@ -1,6 +1,6 @@
 package config
 
-// Config holds caller-provided application values.
+// Config holds user-provided configuration values.
 type Config struct {
 	Name        string
 	Description string

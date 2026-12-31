@@ -7,16 +7,22 @@ import (
 	"time"
 )
 
+// statusWriter wraps HTTP response writers and stores the response status code.
 type statusWriter struct {
 	http.ResponseWriter
 	status int
 }
 
+// WriteHeader records the status code and writes the response header.
 func (w *statusWriter) WriteHeader(status int) {
 	w.status = status
 	w.ResponseWriter.WriteHeader(status)
 }
 
+// Logging is an HTTP middleware that logs incoming request details to STDOUT.
+//
+// Displayed logs include the HTTP method, path, status code, client address,
+// user agent, and duration for each request.
 func Logging() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

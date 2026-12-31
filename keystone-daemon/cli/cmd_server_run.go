@@ -48,7 +48,7 @@ func (c *ServerRunCmd) Validate() error {
 // Plain HTTP is used otherwise.
 func (c *ServerRunCmd) Run(config config.Config, keys *auth.KeyStore) error {
 	// Initialize the API server
-	apiServer, err := server.NewServer(c.Address, config.Name, config.Version, c.Timeout, c.RateLimit, keys, config.Handlers)
+	apiServer, err := server.NewServer(c.Address, config.Handlers, config.Name, config.Version, c.Timeout, c.RateLimit, keys)
 	if err != nil {
 		return err
 	}

@@ -10,8 +10,12 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
+// maxBodyBytes defines the largest allowed request body.
 const maxBodyBytes = 1 << 20 // 1 MiB
 
+// getRoot returns a handler for the root endpoint.
+//
+// Responds with the application name and version as plain text.
 func getRoot(name string, version string) http.HandlerFunc {
 	body := name + " " + version + "\n"
 
@@ -21,6 +25,9 @@ func getRoot(name string, version string) http.HandlerFunc {
 	}
 }
 
+// getVersion returns a handler for the version endpoint.
+//
+// Responds with the application version as JSON.
 func getVersion(version string) http.HandlerFunc {
 	resp := config.GetVersionResponse{Version: version}
 
@@ -29,6 +36,7 @@ func getVersion(version string) http.HandlerFunc {
 	}
 }
 
+// getInventory returns a handler for retrieving the resource inventory.
 func getInventory(fn config.GetInventoryFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		resp, err := fn(config.GetInventoryRequest{})
@@ -36,6 +44,7 @@ func getInventory(fn config.GetInventoryFunc) http.HandlerFunc {
 	}
 }
 
+// createProvisions returns a handler for creating provisions.
 func createProvisions(fn config.CreateProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req config.CreateProvisionRequest
@@ -48,6 +57,7 @@ func createProvisions(fn config.CreateProvisionFunc) http.HandlerFunc {
 	}
 }
 
+// listProvisions returns a handler for listing provisions.
 func listProvisions(fn config.ListProvisionsFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		resp, err := fn(config.ListProvisionsRequest{})
@@ -55,6 +65,7 @@ func listProvisions(fn config.ListProvisionsFunc) http.HandlerFunc {
 	}
 }
 
+// getProvision returns a handler for retrieving a single provision.
 func getProvision(fn config.GetProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		resp, err := fn(r.PathValue("id"), config.GetProvisionRequest{})
@@ -62,6 +73,7 @@ func getProvision(fn config.GetProvisionFunc) http.HandlerFunc {
 	}
 }
 
+// updateProvision returns a handler for updating a provision.
 func updateProvision(fn config.UpdateProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req config.UpdateProvisionRequest
@@ -74,6 +86,7 @@ func updateProvision(fn config.UpdateProvisionFunc) http.HandlerFunc {
 	}
 }
 
+// deleteProvision returns a handler for deleting a provision.
 func deleteProvision(fn config.DeleteProvisionFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		resp, err := fn(r.PathValue("id"), config.DeleteProvisionRequest{})
@@ -81,6 +94,7 @@ func deleteProvision(fn config.DeleteProvisionFunc) http.HandlerFunc {
 	}
 }
 
+// decode reads a JSON request body into v.
 func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(v)
 	if err == nil || errors.Is(err, io.EOF) {
@@ -98,6 +112,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	return false
 }
 
+// respond writes v as a JSON response with the given status code.
 func respond(w http.ResponseWriter, status int, v any, err error) {
 	var body []byte
 	if err == nil {
